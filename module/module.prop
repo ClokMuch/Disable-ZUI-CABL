@@ -1,6 +1,6 @@
 id=disable_zui_cabl
 name=Disable ZUI CABL
-version=v3.1
-versionCode=4
+version=v3.2
+versionCode=5
 author=Gemini, DeepSeek, Clok Much
-description=Stops ZUI from re-enabling CABL (content-adaptive backlight) on TB323FU: the vendor cabl-on hook runs the cabl-off script instead, and cabl:off is forced once after boot. Tested on ZUXOS 2.5.10.055 / Android 17 only. | 阻止 ZUI 重新开启 CABL（内容自适应背光）：cabl-on 钩子改为执行 cabl-off 脚本，开机后再补发一次 cabl:off。适用于 TB323FU / ZUXOS 2.5.10.055（Android 17），仅该构建验证。
+description=Stops ZUI from re-enabling CABL (content-adaptive backlight) on TB323FU: the vendor cabl-on hook runs the cabl-off script instead, and cabl:off is forced once after boot. No log files are written. Tested on ZUXOS 2.5.10.055 / Android 17 only. | 阻止 ZUI 重新开启 CABL（内容自适应背光）：cabl-on 钩子改为执行 cabl-off 脚本，开机后再补发一次 cabl:off。默认不写日志。适用于 TB323FU / ZUXOS 2.5.10.055（Android 17），仅该构建验证。

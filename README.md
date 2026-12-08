@@ -13,7 +13,7 @@ A KernelSU / Magisk module for the Lenovo TB323FU. It stops ZUI from re-enabling
 | Android | 17 (API 37) |
 | 构建号 / Build | `TB323FU_CN_OPEN_USER_Q00037.0_A17_ZUXOS_2.5.10.055_ST_261102` |
 | 指纹 / Fingerprint | `Lenovo/TB323FU_PRC/TB323FU:17/CQ2A.260712.001/ZUXOS_2.5.10.055_261102_PRC:user/release-keys` |
-| 模块版本 / Module | v3.1 (versionCode 4) |
+| 模块版本 / Module | v3.2 (versionCode 5) |
 | 运行环境 / Root | KernelSU (已实测 / tested), Magisk (未验证 / untested) |
 
 Verified on the build above only. Other ZUXOS builds for the same device can be tried; the module checks whether `/vendor/bin/init.qcom.cabl.sh` and `/vendor/bin/init.qcom.cabl.off.sh` are present and writes `bind FAILED` to the log when they are not, without touching anything else.
@@ -22,7 +22,7 @@ Verified on the build above only. Other ZUXOS builds for the same device can be 
 
 ## 安装 / Install
 
-1. 下载 Releases 里的 `Disable_ZUI_CABL_v3.1.zip`，在 KernelSU 或 Magisk 管理器里选择「从本地安装」；
+1. 下载 Releases 里的 `Disable_ZUI_CABL_v3.2.zip`，在 KernelSU 或 Magisk 管理器里选择「从本地安装」；
 2. 重启。
 
 Download the zip from [Releases](../../releases) and install it with the KernelSU or Magisk manager, then reboot.
@@ -30,8 +30,8 @@ Download the zip from [Releases](../../releases) and install it with the KernelS
 ## 验证 / Verify
 
 ```sh
-cat /data/local/tmp/cabl_module.log     # 应出现 bind ok / expect "bind ok"
 head -3 /vendor/bin/init.qcom.cabl.sh   # 应看到 #close cabl / expect "#close cabl"
+mount | grep init.qcom.cabl             # 应看到一条 bind mount / expect one bind mount
 
 logcat -c
 setprop persist.sys.open.cabl off; sleep 1
@@ -40,6 +40,18 @@ logcat -d -b all -v brief | grep -E "cabl:" | tail -4
 ```
 
 最后一条应出现 `'cabl:off'`，不出现 `'cabl:on'`。播放一段视频再切几次应用，然后统计 `logcat -d -b all -v brief | grep -c "ABA activated CABL"`，计数不再增长就说明 CABL 没有被重新激活。
+
+## 日志 / Logging
+
+模块默认不向任何位置写日志，`/data/local/tmp` 下不会留下文件，开机时还会把旧版本残留的 `cabl_module.log` 删掉。
+
+需要排查时，建一个空的 `debug` 文件再重启：
+
+```sh
+touch /data/adb/modules/disable_zui_cabl/debug
+```
+
+此时才会写入 `/data/local/tmp/cabl_module.log`。排查完删掉这个文件和 `debug`，下次开机日志文件会被清除。
 
 ## 原理 / How it works
 
@@ -69,6 +81,7 @@ Bind-mounting a script from `/data` over the vendor hook fails: init is denied `
 - `persist.sys.open.cabl` 可能长期停在 `on`。ZUI 会反复写这个属性，这不影响实际效果：每次写入都会变成一次 `cabl:off`。
 - 系统更新如果改动了上面两个脚本的路径或内容，模块的开机自检会失败，日志里写 `bind FAILED`，届时需要重新适配。
 - 模块只在开机时建立绑定，运行期间不反复写属性，也不改动 `/vendor`、`ro.*` 或重启显示合成器进程。
+- 默认不写日志；只有手动创建 `debug` 文件时才会写，见上一节。
 
 ## 构建 / Build
 
